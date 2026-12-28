@@ -27,17 +27,15 @@ jobs:
           from pathlib import Path
 
           p = Path("TrailTalkAndroid/app/src/main/java/com/example/trailtalk/MainActivity.kt")
-          lines = p.read_text().splitlines()
-
-          for i, line in enumerate(lines):
-              if "SYSTEM_UI_FLAG_KEEP_SCREEN_ON" in line:
-                  indent = line[:len(line) - len(line.lstrip())]
-                  lines[i] = indent + "window.decorView.keepScreenOn = true"
-
-          p.write_text("\n".join(lines) + "\n")
+          s = p.read_text()
+          s = s.replace(
+              "SYSTEM_UI_FLAG_KEEP_SCREEN_ON",
+              "keepScreenOn"
+          )
+          p.write_text(s)
           PY
 
-      - name: Align Java and Kotlin targets
+      - name: Configure Java 17 targets
         run: |
           cat >> TrailTalkAndroid/app/build.gradle.kts <<'EOF'
 
@@ -48,6 +46,26 @@ jobs:
               }
           }
           EOF
+
+      - name: Add custom app icon
+        run: |
+          mkdir -p TrailTalkAndroid/app/src/main/res/drawable-nodpi
+          cp trailtalk-icon.png TrailTalkAndroid/app/src/main/res/drawable-nodpi/trailtalk_icon.png
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("TrailTalkAndroid/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+
+          s = s.replace(
+              '<application',
+              '<application android:icon="@drawable/trailtalk_icon" android:roundIcon="@drawable/trailtalk_icon"',
+              1
+          )
+
+          p.write_text(s)
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
