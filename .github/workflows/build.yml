@@ -27,12 +27,14 @@ jobs:
           from pathlib import Path
 
           p = Path("TrailTalkAndroid/app/src/main/java/com/example/trailtalk/MainActivity.kt")
-          s = p.read_text()
-          s = s.replace(
-              "SYSTEM_UI_FLAG_KEEP_SCREEN_ON",
-              "keepScreenOn"
-          )
-          p.write_text(s)
+          lines = p.read_text().splitlines()
+
+          for i, line in enumerate(lines):
+              if "SYSTEM_UI_FLAG_KEEP_SCREEN_ON" in line or "keepScreenOn" in line:
+                  indent = line[:len(line) - len(line.lstrip())]
+                  lines[i] = indent + "window.decorView.keepScreenOn = true"
+
+          p.write_text("\n".join(lines) + "\n")
           PY
 
       - name: Configure Java 17 targets
@@ -47,7 +49,7 @@ jobs:
           }
           EOF
 
-      - name: Add custom app icon
+      - name: Add custom TrailTalk icon
         run: |
           mkdir -p TrailTalkAndroid/app/src/main/res/drawable-nodpi
           cp trailtalk-icon.png TrailTalkAndroid/app/src/main/res/drawable-nodpi/trailtalk_icon.png
@@ -84,10 +86,10 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Build TrailTalk APK
         run: cd TrailTalkAndroid && gradle --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Upload TrailTalk APK
         uses: actions/upload-artifact@v4
         with:
           name: TrailTalk-debug-apk
