@@ -14,7 +14,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Extract Android project
-        run: unzip -q TrailTalkAndroid-phone-build.zip
+        run: unzip -q TrailTalkAndroid.zip
       - name: Configure Java 17 targets
         run: |
           cat >> TrailTalkAndroid/app/build.gradle.kts <<'EOF'
